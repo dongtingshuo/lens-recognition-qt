@@ -1,0 +1,10 @@
+{
+	"name": "entension-packages",
+	"version-string": "1.1.0",
+	"dependencies": [
+		"spdlog",
+                "opencv4",
+                "ncnn"
+        ],
+        "builtin-baseline": "1dc5ee30eb1032221d29f281f4a94b73f06b4284"
+}
