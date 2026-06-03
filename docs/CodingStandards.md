@@ -1,107 +1,100 @@
-# 编码标准
+# Coding Standards / 编码标准
 
-本文件定义了 Lens Recognition 项目的编码标准，旨在提高代码的可读性、可维护性和一致性。
+English | 中文
 
-## 1. 命名约定
+This document defines the coding standards for Lens Recognition to improve readability, maintainability, and consistency. / 本文件定义 Lens Recognition 项目的编码标准，旨在提高代码的可读性、可维护性和一致性。
 
-### 1.1 类和结构体
-- 使用 `UpperCamelCase` 命名法。类名使用名词或名词短语。
-- 例如：`ImageProcessor`, `ConfigManager`, `ThresholdOperation`
+## 1. Naming / 命名约定
 
-### 1.2 函数和方法
-- 使用 `snake_case` 命名法。
-- 例如：`load_image()`, `apply_threshold()`, `save_image()`
+### 1.1 Classes and Structs / 类和结构体
 
-### 1.3 变量
-- 使用 `snake_case` 命名法。
-- 尽量使用描述性名称，避免单字符变量。
-- 例如：`image_data`, `threshold_value`, `output_path`
+- Use `UpperCamelCase`. Class names should be nouns or noun phrases. / 使用 `UpperCamelCase` 命名法，类名使用名词或名词短语。
+- Examples / 例如：`ImageProcessor`, `ConfigManager`, `ThresholdOperation`
 
-### 1.4 常量
-- 使用全大写字母，并用下划线分隔单词。
-- 例如：`MAX_IMAGE_SIZE`, `DEFAULT_THRESHOLD`
+### 1.2 Functions and Methods / 函数和方法
 
-### 1.5 枚举
-- 使用 `CamelCase` 命名法，枚举值使用全大写。
-- 例如：
-  ```cpp
-  enum class Color { RED, GREEN, BLUE };
+- Use `snake_case`. / 使用 `snake_case` 命名法。
+- Examples / 例如：`load_image()`, `apply_threshold()`, `save_image()`
 
-## 2. 代码格式
+### 1.3 Variables / 变量
 
-### 2.1 缩进
+- Use `snake_case`. / 使用 `snake_case` 命名法。
+- Prefer descriptive names and avoid single-character variables. / 尽量使用描述性名称，避免单字符变量。
+- Examples / 例如：`image_data`, `threshold_value`, `output_path`
 
-- 使用 4 个空格进行缩进，不使用制表符（Tab）。
+### 1.4 Constants / 常量
 
-### 2.2 行长度
+- Use uppercase letters separated by underscores. / 使用全大写字母，并用下划线分隔单词。
+- Examples / 例如：`MAX_IMAGE_SIZE`, `DEFAULT_THRESHOLD`
 
-- 每行代码不应超过 80 个字符。若超过，请考虑分行。
+### 1.5 Enums / 枚举
 
-### 2.3 空行
+- Use `CamelCase` for enum names and uppercase for enum values. / 枚举名使用 `CamelCase`，枚举值使用全大写。
 
-- 在函数之间添加一个空行，增加可读性。
-- 在文件开头和结尾不需要空行。
+```cpp
+enum class Color { RED, GREEN, BLUE };
+```
 
-### 2.4 大括号
+## 2. Formatting / 代码格式
 
-- 大括号应与控制语句在同一行。
+### 2.1 Indentation / 缩进
 
-- 例如：
+- Use 4 spaces. Do not use tabs. / 使用 4 个空格缩进，不使用制表符。
 
-  ```c++
-  if (condition) {
-      // do something
-  }
-  ```
+### 2.2 Line Length / 行长度
 
-### 2.5 空格
+- Keep lines within 80 characters when practical. If a line becomes too long, split it clearly. / 每行尽量不超过 80 个字符，过长时应清晰分行。
 
-- 操作符（如 `+`, `-`, `*`, `/`）前后应加空格。
-- 函数参数列表中的逗号后应加空格。
-- 例如：
+### 2.3 Blank Lines / 空行
 
-```c++
+- Add one blank line between functions. / 在函数之间添加一个空行。
+- Avoid unnecessary blank lines at the beginning or end of files. / 文件开头和结尾避免不必要空行。
+
+### 2.4 Braces / 大括号
+
+- Put braces on the same line as the control statement. / 大括号与控制语句保持在同一行。
+
+```cpp
+if (condition) {
+    // do something
+}
+```
+
+### 2.5 Spaces / 空格
+
+- Add spaces around operators such as `+`, `-`, `*`, and `/`. / 操作符前后添加空格。
+- Add a space after commas in parameter lists. / 参数列表中的逗号后添加空格。
+
+```cpp
 void process_image(const Image& img, int threshold);
 ```
 
-## 3. 注释
+## 3. Comments / 注释
 
-### 3.1 代码注释
+### 3.1 Code Comments / 代码注释
 
-- 对于复杂的逻辑或算法，添加必要的注释。
-- 避免注释显而易见的代码，保持注释简洁明了。
+- Add comments for complex logic or algorithms. / 对复杂逻辑或算法添加必要注释。
+- Avoid comments that only repeat obvious code. / 避免注释显而易见的代码。
 
-### 3.2 文件注释
+### 3.2 File Comments / 文件注释
 
-```c++
+```cpp
 /**
  * @file ImageProcessor.h
- * @brief 图像处理器的头文件。
+ * @brief Header file for image processing utilities. / 图像处理器头文件。
  *
- * 提供图像加载、保存和处理功能的接口。
- * 包含 ImageProcessor 类的声明。
- *
- * @author Your Name
- * @date 2023-10-25
+ * Provides interfaces for image loading, saving, and processing. / 提供图像加载、保存和处理接口。
  */
 ```
 
-### 3.3 类注释
+### 3.3 Class Comments / 类注释
 
-```c++
+```cpp
 /**
  * @class ImageProcessor
- * @brief 处理图像的类，提供多种图像操作功能。
+ * @brief Provides common image operations. / 提供常见图像处理操作。
  *
- * 该类支持图像的加载、保存、阈值处理及翻转操作。
- *
- * 示例用法：
- * @code
- * ImageProcessor processor;
- * processor.load("input.png");
- * processor.apply_threshold(128);
- * processor.save("output.png");
- * @endcode
+ * Supports loading, saving, thresholding, and flipping images. / 支持图像加载、保存、阈值处理和翻转。
  */
 class ImageProcessor {
 public:
@@ -112,39 +105,37 @@ public:
 };
 ```
 
-### 3.4 函数注释
+### 3.4 Function Comments / 函数注释
 
-- 每个函数应有注释，描述其功能、参数和返回值。
-- 例如：
+- Public or complex functions should describe purpose, parameters, and return values. / 公共函数或复杂函数应说明功能、参数和返回值。
 
-```c++
+```cpp
 /**
- * @brief Applies a threshold to the image.
- * 
- * @param img The input image.
- * @param threshold The threshold value.
- * @return The binary image after thresholding.
+ * @brief Applies a threshold to the image. / 对图像执行阈值处理。
+ *
+ * @param img The input image. / 输入图像。
+ * @param threshold The threshold value. / 阈值。
+ * @return The binary image after thresholding. / 阈值处理后的二值图像。
  */
 cv::Mat apply_threshold(const cv::Mat& img, int threshold);
 ```
 
-### 3.5 TODO 注释
+### 3.5 TODO Comments / TODO 注释
 
-- 使用 `TODO:` 标记未完成的任务。
+- Use `TODO:` for unfinished work. / 使用 `TODO:` 标记未完成任务。
 
-```c++
+```cpp
 // TODO: Implement error handling
 ```
 
-## 4. 错误处理
+## 4. Error Handling / 错误处理
 
-### 4.1 异常处理
+### 4.1 Exceptions / 异常处理
 
-- 使用 C++ 异常处理机制（`try`, `catch`）。
-- 对于可能失败的操作，确保捕获并处理异常。
-- 例如：
+- Use C++ exception handling when appropriate. / 在合适场景使用 C++ 异常处理机制。
+- Catch and handle failures for operations that may fail. / 对可能失败的操作进行捕获和处理。
 
-```c++
+```cpp
 try {
     // Some operation
 } catch (const std::exception& e) {
@@ -152,21 +143,21 @@ try {
 }
 ```
 
-### 4.2 返回值检查
+### 4.2 Return Value Checks / 返回值检查
 
-- 对于返回值表示成功或失败的函数，确保检查返回值。
+- Check return values when they indicate success or failure. / 对表示成功或失败的返回值进行检查。
 
-```c++
+```cpp
 if (!image.save("output.png")) {
     Logger::error("Failed to save image.");
 }
 ```
 
-## 5. 其他注意事项
+## 5. Additional Notes / 其他注意事项
 
-- 保持代码的一致性，尽量遵循项目内已有的风格。
-- 定期进行代码审查，以确保标准的遵循和代码质量的提升。
+- Keep code consistent with the existing project style. / 保持代码与项目现有风格一致。
+- Review code regularly to improve quality and ensure standards are followed. / 定期进行代码审查，以提升质量并确保规范被遵循。
 
-## 6. 联系方式
+## 6. Contact / 联系方式
 
-如有任何疑问或建议，请在 GitHub issue 中反馈。
+If you have questions or suggestions, please open a GitHub issue. / 如有疑问或建议，请在 GitHub issue 中反馈。
