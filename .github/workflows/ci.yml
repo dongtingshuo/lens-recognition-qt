@@ -23,13 +23,14 @@ jobs:
           cache: true
 
       - name: Install OpenCV
-        run: brew install opencv
+        run: brew install opencv@4
 
       - name: Configure
         run: |
           QT_ROOT="$(dirname "$(dirname "$Qt6_DIR")")"
           cmake -S . -B build \
             -DQT_ROOT="$QT_ROOT" \
+            -DOpenCV_DIR="$(brew --prefix opencv@4)/lib/cmake/opencv4" \
             -DENABLE_TOUPCAM=OFF \
             -DENABLE_NCNN=OFF \
             -DSPDLOG_FETCH=ON
