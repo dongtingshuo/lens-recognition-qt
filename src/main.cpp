@@ -17,7 +17,7 @@ int main(int argc, char *argv[])
     QApplication::setStyle("Fusion"); // 设置全局样式
 
     MainWindow w; // 创建主窗口实例
-    w.setWindowTitle("My Qt Application"); // 设置窗口标题
+    w.setWindowTitle("Lens Recognition"); // 设置窗口标题
     w.resize(800, 600); // 设置窗口大小
 
     // 设置应用程序图标

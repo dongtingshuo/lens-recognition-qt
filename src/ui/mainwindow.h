@@ -41,8 +41,8 @@ private:
 #ifdef ENABLE_NCNN
     ncnnContext ncnnCtx;
 #endif
-    ICamera* toupCamera = nullptr;
-    void testCamera();
+    ICamera* activeCamera = nullptr;
+    void populateCameraList();
 
 };
 #endif // MAINWINDOW_H

@@ -5,30 +5,38 @@ on:
     branches: ["main"]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build-macos:
     runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.2.3"
-          modules: "qtmultimedia qtserialport"
+          version: "6.9.3"
+          cache: true
 
       - name: Install OpenCV
-        run: brew install opencv
+        run: brew install opencv@4
 
       - name: Configure
         run: |
           QT_ROOT="$(dirname "$(dirname "$Qt6_DIR")")"
           cmake -S . -B build \
             -DQT_ROOT="$QT_ROOT" \
+            -DOpenCV_DIR="$(brew --prefix opencv@4)/lib/cmake/opencv4" \
             -DENABLE_TOUPCAM=OFF \
             -DENABLE_NCNN=OFF \
             -DSPDLOG_FETCH=ON
 
       - name: Build
-        run: cmake --build build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

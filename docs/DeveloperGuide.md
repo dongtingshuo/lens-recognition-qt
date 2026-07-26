@@ -12,7 +12,7 @@ English | 中文
 
 - CMake >= 3.16
 - C++17 toolchain / C++17 工具链
-- Qt 6.x (Widgets / Multimedia / SerialPort)
+- Qt 5.15+ or Qt 6 (Widgets)
 - OpenCV 4.x
 - ToupCam SDK (optional / 可选)
 - NCNN (optional / 可选)
@@ -20,17 +20,18 @@ English | 中文
 ## Build (macOS) / 构建（macOS）
 
 ```bash
-cmake -S . -B build -DQT_ROOT="/Users/dts/Qt/6.2.3/macos"
-cmake --build build
+cmake -S . -B build -DENABLE_TOUPCAM=OFF -DENABLE_NCNN=OFF
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ```
 
 ## Configuration Flags / 配置参数
 
-- `ENABLE_TOUPCAM=ON|OFF` (default ON / 默认 ON)
+- `ENABLE_TOUPCAM=ON|OFF` (default OFF / 默认 OFF)
 - `ENABLE_NCNN=ON|OFF` (default OFF / 默认 OFF)
 - `SPDLOG_FETCH=ON|OFF` (default ON / 默认 ON)
 - `QT_ROOT=/path/to/Qt`
-- `TOUPCAM_SDK_ROOT=/path/to/toupcamsdk/mac`
+- `TOUPCAM_SDK_ROOT=/path/to/toupcamsdk`
 
 ## Structure / 结构
 
@@ -49,3 +50,11 @@ See [CodingStandards.md](CodingStandards.md). / 详见 [CodingStandards.md](Codi
 ## Versioning / 版本规则
 
 This project follows semantic-style versioning: `X.Y.Z`. / 本项目采用语义化风格版本号：`X.Y.Z`。
+
+## Architecture / 架构
+
+The UI requests a camera implementation from `CameraFactory`; USB frames come from OpenCV, while the optional ToupCam adapter wraps the vendor SDK. Both return BGR `cv::Mat` frames to the UI. Logging is independent of the camera backend, and the processing/NCNN folders are extension points rather than completed inspection algorithms. / UI 通过 `CameraFactory` 获取相机实现；USB 画面由 OpenCV 提供，可选 ToupCam 适配器封装厂商 SDK。两者均向界面返回 BGR 格式的 `cv::Mat`。日志模块与相机后端解耦，processing/NCNN 目录目前是扩展接口，而非完整检测算法。
+
+## Runtime Data / 运行数据
+
+Logs are written to `logs/app.log` relative to the process working directory. Build outputs, logs, proprietary SDK libraries, and model weights must not be committed. / 日志默认写入进程工作目录下的 `logs/app.log`。构建产物、日志、专有 SDK 二进制文件与模型权重不得提交。

@@ -51,12 +51,14 @@ void CToupCamera::open(int index) {
     m_curDev = m_arr[index];  // 使用传递的索引获取当前设备
     m_hcam = Toupcam_Open(m_curDev.id); // 打开相机
     if(m_hcam){
-        Toupcam_get_eSize(m_hcam, (unsigned *) &m_res);
+        unsigned resolutionIndex = 0;
+        Toupcam_get_eSize(m_hcam, &resolutionIndex);
+        m_res = static_cast<int>(resolutionIndex);
         m_imgWidth = m_curDev.model->res[m_res].width;
         m_imgHeight = m_curDev.model->res[m_res].height;
         //初始化Toup设置
-        //1:BGR,2:RGB,Qimage use RGB byte order
-        Toupcam_put_Option(m_hcam, TOUPCAM_OPTION_BYTEORDER, 0);
+        // Standardize camera output on OpenCV's BGR byte order.
+        Toupcam_put_Option(m_hcam, TOUPCAM_OPTION_BYTEORDER, 1);
         //自动曝光 0:不启用,1:连续模式,2:单次模式
         Toupcam_put_AutoExpoEnable(m_hcam, 1);
         startCamera();
@@ -71,13 +73,16 @@ void CToupCamera::open(int index) {
  * @brief 关闭 Toup 相机。
  */
 void CToupCamera::close() {
-
-    Toupcam_Close(m_hcam);
-    m_hcam = nullptr;
+    if (m_hcam) {
+        Toupcam_Close(m_hcam);
+        m_hcam = nullptr;
+    }
     if (m_pData) {
         delete[] m_pData;
         m_pData = nullptr;
     }
+    delete pInfo;
+    pInfo = nullptr;
     spdlog::info("Toup camera closed.");
 }
 
@@ -89,6 +94,11 @@ void CToupCamera::close() {
 ImageData CToupCamera::captureImage() {
     spdlog::info("Capturing image from Toup camera.");
 
+    if (!m_hcam || !m_pData || !pInfo) {
+        spdlog::error("Cannot capture: ToupCam is not open.");
+        return nullptr;
+    }
+
     // Toupcam_PullImageV4(HToupcam h, void* pImageData, int bStill, int bits, int rowPitch, ToupcamFrameInfoV4* pInfo);
     HRESULT hr  = Toupcam_PullImageV4(m_hcam, m_pData, 0, 24, -1, pInfo);
     // Toupcam_PullImageV2(HToupcam h, void* pImageData, int bits, ToupcamFrameInfoV2* pInfo);
@@ -98,9 +108,9 @@ ImageData CToupCamera::captureImage() {
         spdlog::info("Image captured successfully.");
         // 将 uint8_t* 转换为 cv::Mat
         cv::Mat image(pInfo->v3.height, pInfo->v3.width, CV_8UC3, m_pData);
-        return image;
+        return image.clone();
     } else if(hr == E_PENDING){
-        spdlog::error("no data.", hr);
+        spdlog::debug("No image data available yet (HRESULT: {}).", hr);
     }else {
         spdlog::error("Image capture failed. HRESULT: {}", hr);
     }
@@ -148,10 +158,12 @@ void CToupCamera::startCamera(){
         delete[] m_pData;
         m_pData = nullptr;
     }
+    delete pInfo;
+    pInfo = nullptr;
     //启动相机
     if (SUCCEEDED(Toupcam_StartPullModeWithCallback(m_hcam, eventCallBack, this))) {
         m_pData = new unsigned char[TDIBWIDTHBYTES(m_imgWidth * 24) * m_imgHeight];
-        pInfo = new ToupcamFrameInfoV4();
+        pInfo = new ToupcamFrameInfoV4{};
         spdlog::info("Open Toup Success!");
 
     } else {

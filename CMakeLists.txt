@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.16)
 
 # ##############################################################################
 option(ENABLE_NCNN "Enable NCNN integration" OFF)
-option(ENABLE_TOUPCAM "Enable ToupCam integration" ON)
+option(ENABLE_TOUPCAM "Enable ToupCam integration" OFF)
 
 # ##############################################################################
 option(ENABLE_VCPKG "Enable vcpkg toolchain integration" OFF)
@@ -32,18 +32,9 @@ project(MXKJ_LensRecognition VERSION 0.1 LANGUAGES CXX)
 message(STATUS "Project Name: " ${PROJECT_NAME})
 message(STATUS "current platform/architecture: ${CMAKE_SYSTEM_NAME}/${CMAKE_HOST_SYSTEM_PROCESSOR}")
 
-# 自动设置UI相关选项
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-
 # 设置C++标准
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_INSTALL_PREFIX install)
-
-set(THIRD_PARTY_LIB_PATH "${PROJECT_SOURCE_DIR}")
-
 # ##############################################################################
 # find_package
 # ##############################################################################
@@ -66,9 +57,6 @@ endif()
 if(ENABLE_TOUPCAM)
     set(ToupCam_DIR "${PROJECT_SOURCE_DIR}/3rdparty/toupcamsdk")
     set(TOUPCAM_SDK_ROOT "" CACHE PATH "Path to ToupCam SDK root")
-    if(APPLE AND (NOT TOUPCAM_SDK_ROOT) AND EXISTS "/Users/dts/Qt Project/toupcamsdk/mac")
-        set(TOUPCAM_SDK_ROOT "/Users/dts/Qt Project/toupcamsdk/mac" CACHE PATH "Path to ToupCam SDK root" FORCE)
-    endif()
     find_package(ToupCam REQUIRED)
 endif()
 option(SPDLOG_FETCH "Fetch spdlog if not found" ON)
@@ -78,36 +66,29 @@ if(NOT spdlog_FOUND AND SPDLOG_FETCH)
     FetchContent_Declare(
         spdlog
         GIT_REPOSITORY https://github.com/gabime/spdlog.git
-        GIT_TAG v1.13.0
+        GIT_TAG v1.16.0
     )
     FetchContent_MakeAvailable(spdlog)
 endif()
 if(NOT TARGET spdlog::spdlog)
     message(FATAL_ERROR "spdlog not found. Install it or set SPDLOG_FETCH=ON.")
 endif()
-find_package(OpenCV REQUIRED)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc videoio)
 if(ENABLE_NCNN)
     find_package(ncnn CONFIG REQUIRED)
 endif()
 # Qt 库
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS
-    Widgets
-    Multimedia
-    SerialPort
-    MultimediaWidgets
-)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS
-    Widgets
-    Multimedia
-    MultimediaWidgets
-    SerialPort
-)
-
-
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
 # ##############################################################################
 # Search HEADER/UI/SOURCE
 # ##############################################################################
+# 自动设置 UI 相关选项。依赖项加载后再启用，避免将 Qt autogen 传播到第三方目标。
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+
 # 将当前源码目录添加到包含目录搜索路径
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 # 设置 Qt uic 工具搜索 UI 文件的路径为当前源码目录下的 ui 子目录
@@ -181,17 +162,17 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
+if(MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 
 # 链接依赖库
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt${QT_VERSION_MAJOR}::Widgets
-    Qt${QT_VERSION_MAJOR}::Multimedia
-    Qt${QT_VERSION_MAJOR}::MultimediaWidgets
-    Qt${QT_VERSION_MAJOR}::SerialPort
-)
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    # ncnn
     spdlog::spdlog
     ${OpenCV_LIBS}
 )
@@ -202,7 +183,7 @@ if(ENABLE_NCNN)
 endif()
 
 if(ENABLE_TOUPCAM)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${TOUPCAM_LIBRARIES})
+    target_link_libraries(${PROJECT_NAME} PRIVATE ToupCam)
     target_compile_definitions(${PROJECT_NAME} PRIVATE ENABLE_TOUPCAM)
 endif()
 # 添加预处理定义，防止冲突
@@ -236,6 +217,11 @@ install(TARGETS ${PROJECT_NAME}
 
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(${PROJECT_NAME})
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
 endif()
 
 # ##############################################################################
