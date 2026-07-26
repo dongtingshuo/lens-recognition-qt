@@ -1,20 +1,49 @@
 # Testing Guide / 测试指南
 
-English | 中文
+[English](#english) | [中文](#中文)
 
-## Status / 当前状态
+## English
 
-**EN**: The current `test/` folder contains a manual camera test entry point, but it is not wired into the build system yet.
+### Automated test
 
-**中文**：当前 `test/` 目录包含一个手动相机测试入口，但尚未接入构建系统。
+The default build includes a hardware-independent `camera_factory` CTest. It verifies backend selection without opening a physical device:
 
-## Manual Test (Camera) / 手动测试（相机）
+```bash
+cmake -S . -B build -DENABLE_TOUPCAM=OFF -DENABLE_NCNN=OFF
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-1. Build the app. / 构建应用。
-2. Connect a supported camera. / 连接支持的相机。
-3. Launch the app and use the capture actions in the UI. / 启动应用，并在界面中使用采集相关操作。
+CI performs the same configuration on macOS.
 
-## Planned Automation / 后续自动化计划
+### Manual hardware matrix
 
-- Add CMake targets for tests. / 添加 CMake 测试目标。
-- Add CI smoke build on macOS. / 增加 macOS CI 冒烟构建。
+Before a release, validate each enabled backend on every supported target:
+
+| Scenario | Expected result |
+| --- | --- |
+| No camera attached | Application starts and capture reports a user-facing error without crashing. |
+| USB camera | Open, capture repeatedly, switch devices, and close cleanly. |
+| ToupCam | Enumerate, open, capture repeatedly, disconnect, reconnect, and close cleanly. |
+| Permissions denied | Application remains responsive and explains that no frame was received. |
+| App shutdown with camera open | Camera and frame buffers are released without an error. |
+
+Do not treat a successful compilation as hardware validation. Proprietary SDK runtime and device behavior are outside CI.
+
+## 中文
+
+### 自动化测试
+
+默认构建包含不依赖真实硬件的 `camera_factory` CTest，用于验证后端选择逻辑：
+
+```bash
+cmake -S . -B build -DENABLE_TOUPCAM=OFF -DENABLE_NCNN=OFF
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+CI 会在 macOS 上执行同等配置。
+
+### 人工硬件测试
+
+发布前必须在每个目标平台验证：无设备启动、USB 相机连续采集、ToupCam 枚举与采集、设备断开重连、权限拒绝，以及相机打开状态下退出应用。成功编译不等于硬件验证；专有 SDK 运行库和真实设备行为不在 CI 覆盖范围内。

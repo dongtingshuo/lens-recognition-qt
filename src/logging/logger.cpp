@@ -1,5 +1,7 @@
 #include "logger.h"
 
+#include <filesystem>
+
 /**
  * @brief AsyncLogger 构造函数。
  *
@@ -8,8 +10,13 @@
  * @param filename 日志文件的名称。
  */
 AsyncLogger::AsyncLogger(const std::string& filename) {
+    const std::filesystem::path logPath(filename);
+    if (logPath.has_parent_path()) {
+        std::filesystem::create_directories(logPath.parent_path());
+    }
     spdlog::init_thread_pool(8192, 1); // 初始化线程池
-    logger_ = spdlog::basic_logger_mt("async_logger", filename); // 创建日志记录器
+    logger_ = spdlog::basic_logger_mt<spdlog::async_factory>(
+        "async_logger", filename); // 创建异步日志记录器
     logger_->set_pattern("%Y-%m-%d %H:%M:%S [%l] %v"); // 设置日志格式
     logger_->flush_on(spdlog::level::info); // 设置刷新条件
     logger_->set_level(spdlog::level::debug);

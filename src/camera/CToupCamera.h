@@ -79,15 +79,15 @@ private:
     void eventCallBack(unsigned nEvent);
     // Toupcam 相关成员
     HToupcam m_hcam = nullptr; // 相机句柄
-    ToupcamDeviceV2 m_curDev; // 当前设备
+    ToupcamDeviceV2 m_curDev{}; // 当前设备
     uint8_t* m_pData = nullptr; // 图像数据指针
     int m_res = 0; // 分辨率
     unsigned m_imgWidth = 0; // 图像宽度
     unsigned m_imgHeight = 0; // 图像高度
     unsigned m_toupCount = 0; // Toup 相机数量
     unsigned m_cameraIndex = 0;
-    ToupcamFrameInfoV4* pInfo; // 帧信息
-    ToupcamDeviceV2 m_arr[TOUPCAM_MAX]; // 枚举所有相机
+    ToupcamFrameInfoV4* pInfo = nullptr; // 帧信息
+    ToupcamDeviceV2 m_arr[TOUPCAM_MAX]{}; // 枚举所有相机
 };
 
 #endif // TOUP_CAMERA_H

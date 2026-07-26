@@ -8,13 +8,14 @@
   "configurePresets": [
     {
       "name": "default",
-      "displayName": "Default (Qt 6.2.3 macOS)",
-      "generator": "Unix Makefiles",
-      "binaryDir": "${sourceDir}/build",
+      "displayName": "Default desktop build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/default",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "ENABLE_NCNN": "OFF",
-        "ENABLE_TOUPCAM": "ON"
+        "ENABLE_TOUPCAM": "OFF",
+        "BUILD_TESTING": "ON"
       }
     }
   ],
